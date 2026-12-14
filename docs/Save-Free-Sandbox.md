@@ -2,6 +2,34 @@
 
 Opie Winston’s prototype starts a local session directly in free roam from the account picker without loading a Story Mode save. **Verified locally on December 14, 2026:** The in-game map and the full pause-menu map both worked in a fresh, save-free session. Other game functions also returned during the run. Multiplayer compatibility still needs a separate test.
 
+## Development update · December 14, 2026
+
+| Area | Status | What was observed |
+| --- | --- | --- |
+| Save-free startup | Verified locally | The sandbox reached free roam without loading a Story Mode slot. |
+| Maps | Verified locally on the baseline build | The in-game map and the full pause-menu map both worked. |
+| Repeat startup prompt | Verified locally on a repeat launch | Reusing the same offline sandbox player profile and calibration stopped the terms screen from repeating in the reported test. |
+| Death recovery | Partial | The first recovery build showed some recovery after death. Full control after repeated deaths and a clean map check are still pending. |
+| Arrest recovery | Candidate build | The prior build got stuck on BUSTED. The updated build compiles and is installed for testing. A successful in-game arrest recovery has not been reported. |
+| Account Picker | Open | The picker still needs confirmation. A direct skip without simulated input is still open. |
+| ReVIvedMP Join and Host | Pending | The results here are from local offline runs. Private multiplayer tests are still needed. |
+
+### Keep the offline profile and exclude campaign saves
+
+Each test starts with a new data directory. From a prior sandbox run under the same offline account, carry forward only the existing `Player~…` and `SettingsProfileSettings~…` containers plus `storage/settings/settings.xml`, if available. Leave `SARC*` save slots and all other game storage out. Only reuse the player's own profile. If the game asks for an initial confirmation or updated terms, it presents that choice to the player. The launcher's two-run check verified that it carries the player profile forward while excluding story slots. This is the same separation of profiles and autosaves used as a reference in [VI:MP's launcher](https://github.com/VI-MP/VI-MP/blob/main/cli/src/main.rs).
+
+### Death and BUSTED recovery test build
+
+The recovery build waits five seconds for the game's own recovery after observing an event. It can then attempt one local fallback for the event. The death path attempts to revive the local player. The arrest path uses both the player and ped arrest checks, remembers a detected arrest through the BUSTED fade, and attempts to reset the arrest state and return controls. A fade by itself is insufficient evidence of arrest. The new build has SHA-256 `F41D56FC53E4FBC91AB59D521D291D038B202930ADE7FEE6B9AF2BC76E6FEF42` and uses the opt-in `FATALITY_FREEROAM_RECOVERY=1` setting. The checksum identifies the local test executable. This fork contains the write-up and baseline launch recipe.
+
+A prior test crashed during graphics initialization before the recovery code ran. The recovery setup now uses a separate executable folder without the OptiScaler proxy, FSR, 120 FPS cap, 1080p, and frame generation off. Keep this configuration separate from the known-good map baseline when comparing results.
+
+### Private test checklist
+
+1. Launch twice with the same offline sandbox profile. Check whether the repeat prompt stays gone and whether Story Mode remains inactive.
+2. In separate runs, let the local player die and get BUSTED. Wait up to ten seconds after each. For a pass, the player must return to free roam with movement, camera, and the full map working. Record whether the transition screen stayed up and whether the recovery fallback appeared in the log.
+3. After both checks pass offline, repeat through ReVIvedMP Join and Host with two clients and matching versions. The second player should see the recovered player return and move without reconnecting or duplicating the character.
+
 ## Setup and installation
 
 ### Requirements
