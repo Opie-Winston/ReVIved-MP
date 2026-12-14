@@ -2,15 +2,25 @@
 
 Opie Winston’s prototype starts a local session directly in free roam from the account picker without loading a Story Mode save. **Verified locally on December 14, 2026:** The in-game map and the full pause-menu map both worked in a fresh, save-free session. Other game functions also returned during the run. Multiplayer compatibility still needs a separate test.
 
-## Development update · December 14, 2026
+## Latest test results · December 14, 2026
+
+- **Death respawn worked locally.** The safe-return build recovered the player in the same offline free-roam session without restarting or loading a Story Mode save. The successful run used the reduced 720p test configuration.
+- **BUSTED still needs a retest.** The preceding build did not reliably return control after arrest. The new test revision repeats arrest cleanup at the destination after relocating the player. It clears wanted level, resets arrest state, and clears lingering tasks before returning control. The death path remains in place.
+- **Graphics adjustment.** The 720p test started successfully, but the picture was too soft. The next test uses 1080p and the game's own upscaler at a 60 FPS cap, with frame generation off, the graphics proxy excluded, a separate pipeline cache, and GPU crash logging.
+- **Build identification.** The new local test executable is `larp-freeroam-safe-arrest.exe`, SHA-256 `284C4C41969D2B4ECEDD94AFA16923358EDB033F5811BB66C408A13369AA3BC5`. This is an experimental offline build. The executable is not included in this fork.
+- **Still open.** Verify death and BUSTED in separate runs with two safe points at least 35 metres apart, then confirm maps, movement, and camera control. ReVIvedMP Join/Host synchronization and a direct Account Picker skip remain unverified.
+
+The standalone [SixM Sandbox repository](https://github.com/Opie-Winston/SixM-Sandbox) contains the portable offline launcher and setup instructions.
+
+## Earlier development update · December 14, 2026
 
 | Area | Status | What was observed |
 | --- | --- | --- |
 | Save-free startup | Verified locally | The sandbox reached free roam without loading a Story Mode slot. |
 | Maps | Verified locally on the baseline build | The in-game map and the full pause-menu map both worked. |
 | Repeat startup prompt | Verified locally on a repeat launch | Reusing the same offline sandbox player profile and calibration stopped the terms screen from repeating in the reported test. |
-| Death recovery | Partial | The first recovery build showed some recovery after death. Full control after repeated deaths and a clean map check are still pending. |
-| Arrest recovery | Candidate build | The prior build got stuck on BUSTED. The updated build compiles and is installed for testing. A successful in-game arrest recovery has not been reported. |
+| Death recovery | Initial test | The first recovery build showed some recovery after death. See the latest test results above. |
+| Arrest recovery | Initial test | The first recovery build got stuck on BUSTED. See the latest test results above. |
 | Account Picker | Open | The picker still needs confirmation. A direct skip without simulated input is still open. |
 | ReVIvedMP Join and Host | Pending | The results here are from local offline runs. Private multiplayer tests are still needed. |
 
