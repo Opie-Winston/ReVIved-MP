@@ -6,7 +6,7 @@ Opie Winston’s prototype starts a local session directly in free roam from the
 
 ### Requirements
 
-- A separate Windows LarpCity v1.3.1 AMD installation, with the runtime dependencies from its normal package.
+- A separate Windows LarpCity installation with compatible runtime dependencies. The confirmed test used the v1.3.1 Windows AMD package. That is the test baseline. The setup steps apply across graphics vendors, while sandbox startup on NVIDIA and Intel GPUs still needs verification.
 - Your own compatible Xbox game build. The local test used build 1.0.2.1. Keep your game assets in place.
 - The experimental runtime at `bin\larp-freeroam-test.exe`. The tested executable has SHA-256 `177CBD36C696A27C36BA0200BAC8768408BCB9600CBFCFAF03276DCE795F526D`. This fork supplies the launch recipe. The exact runtime and matching source snapshot are pending, and a stock executable cannot run this recipe. Game files and saves are not included.
 
@@ -14,7 +14,7 @@ Opie Winston’s prototype starts a local session directly in free roam from the
 
 1. Create a test folder, such as `E:\Sandbox`. Keep your existing game installation and saves where they are.
 2. Extract the full Larp package to `E:\Sandbox\Larp`. Keep the package's DLLs and subfolders together.
-3. Put the experimental executable in `E:\Sandbox\Larp\bin\larp-freeroam-test.exe`. Keep the original `bin\larp.exe` for normal launches. The game and the runtime are separate folders. For example:
+3. Put the experimental executable in `E:\Sandbox\Larp\bin\larp-freeroam-test.exe`. Keep the original `bin\larp.exe` for normal launches. The game and the runtime are separate folders. Use the full package intended for your hardware when one is available, and keep its dependencies together. The exact executable checksum below applies to the confirmed build only. A different runtime build needs its own matching sandbox executable and a fresh validation run. For example:
 
 ~~~text
 E:\Sandbox\Larp\bin\larp.exe
@@ -91,4 +91,4 @@ Add a **Save-Free Sandbox (Experimental)** option to Join and Host. When selecte
 
 The modified runtime enables the Fatality free-roam hook with `--sandbox`. The launch recipe selects direct startup and applies the broad startup script hold. It uses the Series S profile. The separate `-skipToIIS` argument skips the intro video. The pause-menu map is still missing in the local prototype. One hypothesis is that the broad hold also suppresses scripts needed by the map.
 
-Free roam was confirmed locally with the runtime identified above. The isolated data-folder recipe still needs an in-game verification. A useful test report gives the runtime hash, game build, whether the prison intro or any mission prompt appeared, and whether the pause-menu map opened.
+Free roam was confirmed locally with the runtime identified above. The isolated data-folder recipe still needs an in-game verification. A useful test report gives your GPU model and driver, runtime package and hash, game build, whether the prison intro or any mission prompt appeared, and whether the pause-menu map opened.
