@@ -1,6 +1,6 @@
 # Opie Winston’s Save-Free Sandbox Prototype
 
-Opie Winston’s prototype starts a local session directly in free roam from the account picker without loading a Story Mode save. The pause-menu map still needs fixing. Multiplayer compatibility is untested.
+Opie Winston’s prototype starts a local session directly in free roam from the account picker without loading a Story Mode save. **Verified locally on December 14, 2026:** The in-game map and the full pause-menu map both worked in a fresh, save-free session. Other game functions also returned during the run. Multiplayer compatibility still needs a separate test.
 
 ## Setup and installation
 
@@ -28,7 +28,7 @@ E:\Game\(the rest of your existing build files)
 
 ### First run: offline validation
 
-Open a fresh PowerShell window. Update the example paths and run the commands below. The separate data folder keeps this test away from your campaign saves.
+Open a fresh PowerShell 7 window. Update the example paths and run the commands below. The separate data folder keeps this test away from your campaign saves.
 
 ~~~powershell
 $root = 'E:\Sandbox\Larp'
@@ -39,15 +39,24 @@ $expected = '177CBD36C696A27C36BA0200BAC8768408BCB9600CBFCFAF03276DCE795F526D'
 if (!(Test-Path -LiteralPath $game -PathType Leaf)) { throw 'Set $game to your game executable.' }
 if (!(Test-Path -LiteralPath $runtime -PathType Leaf)) { throw 'The experimental Larp runtime is required.' }
 if ((Get-FileHash -LiteralPath $runtime -Algorithm SHA256).Hash -ne $expected) { throw 'Unexpected runtime build.' }
-$test = Join-Path $root 'sandbox-test'
+$test = Join-Path (Join-Path $root 'sandbox-test') ('MapControl-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Force -Path $test | Out-Null
 Get-ChildItem Env: | Where-Object Name -Match '^(LARP_|FATALITY_FREEROAM)' | Remove-Item
-$env:LARP_CACHE_DIR = Join-Path $test 'cache'
+$env:LARP_CACHE_DIR = Join-Path $root 'cache'
 $env:LARP_DATA_DIR = Join-Path $test 'data'
 $env:LARP_DLSS_PATH = Join-Path $bin 'dlss'
 $env:LARP_FSR_PATH = Join-Path $bin 'fsr'
 $env:LARP_LOG = 'info'
-$env:LARP_FRAME_RATE = '240'
+$env:LARP_NO_MODS = '1' # Offline map comparison
+$env:LARP_DS_TRIGGERS = '1'
+$env:LARP_PROMPTS = 'auto'
+$env:LARP_TRAINER = '1'
+$env:LARP_FRAME_RATE = '1000'
+$env:LARP_RESOLUTION = '1920x1080'
+$env:LARP_UPSCALER = 'dlss'
+$env:LARP_UPSCALER_SCALE = '0.77'
+$env:LARP_SHARPENING = '1'
+$env:LARP_FRAME_GENERATION = 'off'
 $env:FATALITY_FREEROAM = '1'
 $env:FATALITY_FREEROAM_START = 'direct'
 $env:FATALITY_FREEROAM_HOLD = 'all'
@@ -65,14 +74,14 @@ If PowerShell reports a runtime hash mismatch, check the executable you installe
 
 ## ReVIvedMP integration
 
-The experimental startup and ReVIvedMP handle different parts of a session. The startup hook gets a local player into the world. ReVIvedMP’s client DLL then connects that player to the server and handles multiplayer sync. The current Join flow uses the standard runtime launch command, so the command above must be selected explicitly to test the prototype.
+The experimental startup and ReVIvedMP handle different parts of a session. The startup hook gets a local player into the world. ReVIvedMP’s client DLL then connects that player to the server and handles multiplayer sync. [ReVIvedMP 0.1.134](https://github.com/ReVIvedMP/ReVIved-MP/releases/tag/v0.1.134) shipped an experimental **Save-free sandbox** option for Join and Host. The local map result above used the direct test recipe. Verify the same result through the launcher separately.
 
 ### Test against a private local server
 
 1. Confirm the offline launch first. Close the game and keep the normal multiplayer installation available for comparison.
 2. Download a matching client and server release from [ReVIvedMP Releases](https://github.com/ReVIvedMP/ReVIved-MP/releases). Start a private local server by following that release’s server instructions. Use the address and UDP port printed by the server.
 3. Copy that release’s client mod DLL into the test runtime folder’s `mods\` directory. Keep one ReVIvedMP client version in that directory. If the release ships required client presets or companion files, keep them with the client as described by the release.
-4. In a fresh PowerShell window, set the following values, then run the same launch commands from **First run** in that window. This example uses port 7777, the default shown by the project’s tester launcher. Change it if your server uses another port.
+4. In a fresh PowerShell window, set the following values, then run the launch commands from **First run** in that window, omitting the line that sets `LARP_NO_MODS` so the multiplayer client can load. This example uses port 7777, the default shown by the project’s tester launcher. Change it if your server uses another port.
 
 ~~~powershell
 $env:REVIVED_SERVER = '127.0.0.1:7777'
@@ -83,12 +92,12 @@ $env:REVIVED_DEDICATED = '1'
 
 5. Check the server console for the player joining and confirm the game stays in free roam. For a second-client test, run a separate test installation on another PC on the same LAN and use the host’s LAN address. Give the second player a different name. Confirm each player sees the other move, then record whether joining, reconnecting, and the pause-menu map work. A successful local spawn alone does not verify any multiplayer behavior.
 
-### Proposed launcher changes
+### Next validation
 
-Add a **Save-Free Sandbox (Experimental)** option to Join and Host. When selected, validate the experimental runtime and use the direct startup command from this guide. Pass the existing ReVIvedMP server and player settings through to the mod, use separate test data and cache folders, and skip campaign save selection, copying, and restoration. Keep the existing release-matched mod installation and the usual server connection flow. Validate with offline startup, one local client, then two clients before offering the option to regular players.
+Run Join and Host through the released launcher with matching client and server builds. Check that both players enter free roam, see each other move, and can open the full map without breaking sync. Keep the campaign save outside the test data folder.
 
 ## How it works and what remains
 
-The modified runtime enables the Fatality free-roam hook with `--sandbox`. The launch recipe selects direct startup and applies the broad startup script hold. It uses the Series S profile. The separate `-skipToIIS` argument skips the intro video. The pause-menu map is still missing in the local prototype. One hypothesis is that the broad hold also suppresses scripts needed by the map.
+The modified runtime enables the Fatality free-roam hook with `--sandbox`. The launch recipe selects direct startup and applies the broad startup script hold. It uses the Series S profile. The separate `-skipToIIS` argument skips the intro video. Both maps worked with the broad hold, the installed graphics settings, an established shader cache, and a fresh test profile. Several settings changed together after the initial launch crash, so this run verifies the combination without isolating a single cause. The Selective test was not needed for this result.
 
-Free roam was confirmed locally with the runtime identified above. The isolated data-folder recipe still needs an in-game verification. A useful test report gives your GPU model and driver, runtime package and hash, game build, whether the prison intro or any mission prompt appeared, and whether the pause-menu map opened.
+The local offline run verified free roam and both maps with the runtime identified above. A useful test report gives your GPU model and driver, runtime package and hash, game build, whether the prison intro or any mission prompt appeared, and whether the pause-menu map opened.
